@@ -78,8 +78,12 @@ async def list_resources(
         if not record:
             raise NotFoundError("Scan", scan_id)
     else:
-        scans = service_ref.list_scans(limit=1, offset=0)
-        record = scans[0] if scans else None
+        scans = service_ref.list_scans(limit=100, offset=0)
+        scans_with_res = [s for s in scans if s.resources and len(s.resources) > 0]
+        record = next(
+            (s for s in scans_with_res if len(s.resources) >= 16),
+            scans_with_res[0] if scans_with_res else (scans[0] if scans else None),
+        )
 
     if not record:
         return ResourceListResponse(
@@ -187,7 +191,7 @@ async def get_resource(
                 target_resource = r
                 break
     else:
-        scans = service_ref.list_scans(limit=50, offset=0)
+        scans = service_ref.list_scans(limit=100, offset=0)
         for record in scans:
             for r in record.resources:
                 if r.resource_id == resource_id:

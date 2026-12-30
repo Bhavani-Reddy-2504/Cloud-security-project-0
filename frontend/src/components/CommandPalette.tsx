@@ -20,25 +20,15 @@ interface PaletteItem {
 }
 
 const STATIC_PAGES = [
-  { path: '/overview', title: 'Command Enclave', category: 'COMMAND' },
+  { path: '/overview', title: 'Security Dashboard', category: 'COMMAND' },
   { path: '/posture', title: 'Security Posture', category: 'COMMAND' },
-  { path: '/activity', title: 'Live Activity Stream', category: 'COMMAND' },
-  { path: '/assets', title: 'Assets Explorer', category: 'DISCOVER' },
-  { path: '/accounts', title: 'Cloud Accounts', category: 'DISCOVER' },
-  { path: '/findings', title: 'Findings Directory', category: 'SECURITY' },
+  { path: '/assets', title: 'Asset Inventory', category: 'DISCOVERY' },
+  { path: '/findings', title: 'Threat Findings', category: 'SECURITY' },
   { path: '/rules', title: 'Detection Rules Catalog', category: 'SECURITY' },
-  { path: '/risk', title: 'Risk Analysis & Context', category: 'SECURITY' },
-  { path: '/ai-analyst', title: 'AI Security Analyst Workspace', category: 'INTELLIGENCE' },
-  { path: '/agent-orchestrator', title: 'Agent Orchestration Control Plane', category: 'INTELLIGENCE' },
-  { path: '/agent-runs', title: 'Agent Runs History', category: 'INTELLIGENCE' },
+  { path: '/ai-analyst', title: 'AI Security Analyst', category: 'INTELLIGENCE' },
   { path: '/remediation', title: 'Remediation Center', category: 'REMEDIATION' },
-  { path: '/approvals', title: 'Remediation Approvals Queue', category: 'REMEDIATION' },
-  { path: '/compliance', title: 'Compliance Mapping Posture', category: 'COMPLIANCE' },
-  { path: '/scans', title: 'Scan Operations', category: 'OPERATIONS' },
-  { path: '/audit', title: 'Audit Trail', category: 'OPERATIONS' },
-  { path: '/mcp', title: 'MCP Servers & Control Center', category: 'SYSTEM' },
-  { path: '/policies', title: 'Policy Governance & Automation', category: 'SYSTEM' },
-  { path: '/settings', title: 'System Settings', category: 'SYSTEM' },
+  { path: '/scans', title: 'Scan Engine Operations', category: 'OPERATIONS' },
+  { path: '/settings', title: 'System Settings & MCP', category: 'SYSTEM' },
 ]
 
 export const CommandPalette: React.FC<{ isOpen: boolean; onClose: () => void }> = ({

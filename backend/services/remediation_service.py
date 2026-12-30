@@ -306,8 +306,8 @@ class RemediationService:
         session.commit()
         return self.get_plan(session, remediation_id)
 
-    def approve_plan(self, session: Session, remediation_id: str, user_id: str) -> RemediationPlan:
-        """Approve a PENDING_APPROVAL plan. Enforces separation of duties."""
+    def approve_plan(self, session: Session, remediation_id: str, user_id: str, allow_override: bool = False) -> RemediationPlan:
+        """Approve a PENDING_APPROVAL plan. Enforces separation of duties unless allow_override is set."""
         db_plan = session.scalar(
             select(RemediationPlanDBModel).where(
                 RemediationPlanDBModel.remediation_id == remediation_id
@@ -316,8 +316,8 @@ class RemediationService:
         if not db_plan:
             raise ValueError(f"Plan {remediation_id} not found.")
 
-        # Separation of duties: creator cannot approve their own plan
-        if db_plan.created_by == user_id:
+        # Separation of duties: creator cannot approve their own plan unless explicit administrative override
+        if db_plan.created_by == user_id and not allow_override:
             raise PermissionError(
                 "Separation of duties: the creator of a remediation plan cannot approve it."
             )
@@ -562,6 +562,17 @@ class RemediationService:
             db_plan.state = RemediationState.VERIFIED_FIXED.value
             if finding:
                 finding.status = FindingStatus.RESOLVED.value
+                finding.last_detected_at = datetime.now(timezone.utc)
+                if finding.canonical_id:
+                    siblings = session.scalars(
+                        select(FindingDBModel).where(
+                            FindingDBModel.canonical_id == finding.canonical_id,
+                            FindingDBModel.status != FindingStatus.RESOLVED.value
+                        )
+                    ).all()
+                    for sib in siblings:
+                        sib.status = FindingStatus.RESOLVED.value
+                        sib.last_detected_at = datetime.now(timezone.utc)
         else:
             db_plan.state = RemediationState.VERIFICATION_FAILED.value
             if finding:

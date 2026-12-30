@@ -352,7 +352,17 @@ async def security_headers_middleware(request: Request, call_next):
     # Content Security Policy for API responses
     # SPA HTML is served by nginx and has its own CSP there.
     # For the API (JSON responses) this is defence-in-depth.
-    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+    # For interactive documentation (/docs, /redoc), allow Swagger UI CDN scripts and styles.
+    if request.url.path in ("/docs", "/redoc", "/docs/oauth2-redirect"):
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "img-src 'self' data: https://fastapi.tiangolo.com; "
+            "connect-src 'self'"
+        )
+    else:
+        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
 
     # Strict Transport Security (HSTS)
     # Automatically enabled when requested via HTTPS or forwarded over HTTPS by reverse proxy

@@ -19,30 +19,24 @@ import { FindingDetailPage } from '../pages/security/FindingDetailPage'
 import { FindingInvestigationPage } from '../pages/security/FindingInvestigationPage'
 import { RulesPage } from '../pages/security/RulesPage'
 import { RiskAnalysisPage } from '../pages/security/RiskAnalysisPage'
-import { AttackPathsPage } from '../pages/security/AttackPathsPage'
 
 // Intelligence
 import { AIAnalystPage } from '../pages/intelligence/AIAnalystPage'
-import { AgentOrchestratorPage } from '../pages/intelligence/AgentOrchestratorPage'
 import { AgentRunsPage } from '../pages/intelligence/AgentRunsPage'
-import { AgentActivityPage } from '../pages/intelligence/AgentActivityPage'
 
 // Remediation
 import { RemediationCenterPage } from '../pages/remediation/RemediationCenterPage'
 import { ApprovalQueuePage } from '../pages/remediation/ApprovalQueuePage'
-import { ExecutionsPage } from '../pages/remediation/ExecutionsPage'
 import { VerificationPage } from '../pages/remediation/VerificationPage'
 
-// Compliance & Operations
+// Operations
 import { CompliancePage } from '../pages/compliance/CompliancePage'
 import { ScansPage } from '../pages/operations/ScansPage'
-import { ReportsPage } from '../pages/operations/ReportsPage'
 import { AuditLogPage } from '../pages/operations/AuditLogPage'
 
 // System
-import { MCPServersPage } from '../pages/system/MCPServersPage'
-import { PolicyAutomationPage } from '../pages/system/PolicyAutomationPage'
 import { SettingsPage } from '../pages/system/SettingsPage'
+import { PolicyAutomationPage } from '../pages/system/PolicyAutomationPage'
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -78,31 +72,24 @@ export const AppRoutes: React.FC = () => {
         <Route path="findings/:id/investigation" element={<FindingInvestigationPage />} />
         <Route path="rules" element={<RulesPage />} />
         <Route path="risk" element={<RiskAnalysisPage />} />
-        <Route path="attack-paths" element={<AttackPathsPage />} />
 
-        {/* Intelligence */}
+        {/* AI & Intelligence */}
         <Route path="ai" element={<AIAnalystPage />} />
         <Route path="ai-analyst" element={<AIAnalystPage />} />
-        <Route path="orchestrator" element={<AgentOrchestratorPage />} />
-        <Route path="agent-orchestrator" element={<AgentOrchestratorPage />} />
         <Route path="runs" element={<AgentRunsPage />} />
         <Route path="agent-runs" element={<AgentRunsPage />} />
-        <Route path="agent-activity" element={<AgentActivityPage />} />
 
         {/* Remediation */}
         <Route path="remediation" element={<RemediationCenterPage />} />
         <Route path="approvals" element={<ApprovalQueuePage />} />
-        <Route path="executions" element={<ExecutionsPage />} />
         <Route path="verification" element={<VerificationPage />} />
 
-        {/* Compliance & Operations */}
+        {/* Operations */}
         <Route path="compliance" element={<CompliancePage />} />
         <Route path="scans" element={<ScansPage />} />
-        <Route path="reports" element={<ReportsPage />} />
         <Route path="audit" element={<AuditLogPage />} />
 
         {/* System */}
-        <Route path="mcp" element={<MCPServersPage />} />
         <Route path="automation" element={<PolicyAutomationPage />} />
         <Route path="policies" element={<PolicyAutomationPage />} />
         <Route path="settings" element={<SettingsPage />} />

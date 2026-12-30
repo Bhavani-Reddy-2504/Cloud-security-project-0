@@ -225,7 +225,16 @@ def test_REM_07_create_plan_unsupported_rule_rejected(client, analyst_headers):
 
 def test_REM_08_strategy_only_explicit_allowlisted_actions():
     """REM-08: Only explicitly allowlisted remediation actions can be generated."""
-    allowed_action_types = {"ENABLE_S3_PUBLIC_ACCESS_BLOCK", "DISABLE_SECURITY_GROUP_INGRESS"}
+    allowed_action_types = {
+        "ENABLE_S3_PUBLIC_ACCESS_BLOCK",
+        "ENABLE_S3_SERVER_SIDE_ENCRYPTION",
+        "ENABLE_S3_VERSIONING",
+        "DISABLE_SECURITY_GROUP_INGRESS",
+        "REMOVE_LAMBDA_PUBLIC_PERMISSION",
+        "DETACH_LAMBDA_ADMIN_ROLE_POLICY",
+        "DISABLE_RDS_PUBLIC_ACCESSIBILITY",
+        "REVOKE_IAM_ADMIN_PRIVILEGES",
+    }
     for rule_id, strategy in STRATEGIES.items():
         assert strategy.action_type in allowed_action_types
 

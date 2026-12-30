@@ -878,6 +878,98 @@ export const LoginPage: React.FC<LoginPageProps> = ({ initialMode = 'login' }) =
                   {!isLoading && <ArrowRight size={14} />}
                 </button>
 
+                {/* Quick Demo Access Pills */}
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: 12,
+                  background: 'rgba(255, 255, 255, 0.03)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                }}>
+                  <div style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                    color: 'var(--text-muted)',
+                    fontFamily: 'var(--font-mono)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                  }}>
+                    <span>QUICK TEST CREDENTIALS</span>
+                    <span style={{ color: '#38bdf8' }}>1-CLICK FILL</span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                    <button
+                      type="button"
+                      id="quick-fill-admin"
+                      onClick={() => {
+                        setUsername('admin')
+                        setPassword('Admin12345!')
+                        setError(null)
+                      }}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(99, 102, 241, 0.3)',
+                        background: 'rgba(99, 102, 241, 0.1)',
+                        color: '#c7d2fe',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      🛡️ Admin
+                    </button>
+                    <button
+                      type="button"
+                      id="quick-fill-analyst"
+                      onClick={() => {
+                        setUsername('test_analyst')
+                        setPassword('AnalystTestPass12!')
+                        setError(null)
+                      }}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(6, 182, 212, 0.3)',
+                        background: 'rgba(6, 182, 212, 0.1)',
+                        color: '#a5f3fc',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      🔍 Analyst
+                    </button>
+                    <button
+                      type="button"
+                      id="quick-fill-operator"
+                      onClick={() => {
+                        setUsername('test_operator')
+                        setPassword('OperatorTestPass12!')
+                        setError(null)
+                      }}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(16, 185, 129, 0.3)',
+                        background: 'rgba(16, 185, 129, 0.1)',
+                        color: '#a7f3d0',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      ⚡ Operator
+                    </button>
+                  </div>
+                </div>
 
                 <div style={{ textAlign: 'center', marginTop: 4 }}>
                   <button

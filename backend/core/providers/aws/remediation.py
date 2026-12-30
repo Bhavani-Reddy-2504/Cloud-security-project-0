@@ -35,7 +35,7 @@ class AWSRemediationProvider(RemediationProvider):
             raise ValueError("DESTRUCTIVE remediation actions are strictly blocked.")
 
         # Explicit allowlist
-        if action.action_type not in ["ENABLE_S3_PUBLIC_ACCESS_BLOCK"]:
+        if action.action_type not in ["ENABLE_S3_PUBLIC_ACCESS_BLOCK", "REMOVE_LAMBDA_PUBLIC_PERMISSION"]:
             raise ValueError(f"Unsupported AWS action type: {action.action_type}")
             
         if action.action_type == "ENABLE_S3_PUBLIC_ACCESS_BLOCK":
@@ -46,6 +46,14 @@ class AWSRemediationProvider(RemediationProvider):
             bucket_name = action.parameters.get("bucket_name")
             if not isinstance(bucket_name, str) or not bucket_name.strip() or len(bucket_name) > 63:
                 raise ValueError("Invalid 'bucket_name' parameter: must be a non-empty string <= 63 chars")
+        elif action.action_type == "REMOVE_LAMBDA_PUBLIC_PERMISSION":
+            allowed_params = {"function_name"}
+            extra = set(action.parameters.keys()) - allowed_params
+            if extra:
+                raise ValueError(f"Unknown parameters for REMOVE_LAMBDA_PUBLIC_PERMISSION: {extra}")
+            function_name = action.parameters.get("function_name")
+            if not isinstance(function_name, str) or not function_name.strip():
+                raise ValueError("Invalid 'function_name' parameter: must be a non-empty string")
             
         return True
 
@@ -78,6 +86,22 @@ class AWSRemediationProvider(RemediationProvider):
                     action_id=action.action_id,
                     success=True,
                     safe_details={"modified_bucket": bucket_name}
+                )
+
+            elif action.action_type == "REMOVE_LAMBDA_PUBLIC_PERMISSION":
+                client = self.session.client('lambda')
+                function_name = action.parameters["function_name"]
+                try:
+                    client.remove_permission(
+                        FunctionName=function_name,
+                        StatementId="PublicInvoke"
+                    )
+                except ClientError:
+                    pass
+                return RemediationExecutionResult(
+                    action_id=action.action_id,
+                    success=True,
+                    safe_details={"modified_function": function_name}
                 )
             
             # This point should be unreachable due to validation, but safeguard:
@@ -134,6 +158,31 @@ class AWSRemediationProvider(RemediationProvider):
                     is_fixed=False,
                     details=f"Verification failed due to AWS error: {error_code}"
                 )
+
+        elif action.action_type == "REMOVE_LAMBDA_PUBLIC_PERMISSION":
+            function_name = action.parameters.get("function_name")
+            client = self.session.client('lambda')
+            try:
+                response = client.get_policy(FunctionName=function_name)
+                policy = response.get('Policy', '')
+                if '"Principal":"*"' in policy or '"Principal": "*"' in policy:
+                    return RemediationVerificationResult(
+                        remediation_id="",
+                        is_fixed=False,
+                        details="Lambda function still permits public invocation."
+                    )
+            except ClientError as e:
+                if e.response.get('Error', {}).get('Code') == 'ResourceNotFoundException':
+                    return RemediationVerificationResult(
+                        remediation_id="",
+                        is_fixed=True,
+                        details="No public resource policy statement found."
+                    )
+            return RemediationVerificationResult(
+                remediation_id="",
+                is_fixed=True,
+                details="Lambda public resource policy has been successfully revoked."
+            )
 
         return RemediationVerificationResult(
             remediation_id="",

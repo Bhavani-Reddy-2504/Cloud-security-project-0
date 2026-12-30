@@ -72,7 +72,15 @@ export const RemediationCenterPage: React.FC = () => {
       setErrorMessage(null)
     },
     onError: (err: Error) => {
-      setErrorMessage(err.message)
+      const msg = err.message || ''
+      const match = msg.match(/id=([a-f0-9\-]+)/i)
+      if (match && match[1]) {
+        setActivePlanId(match[1])
+        setSearchParams({ plan_id: match[1] })
+        setErrorMessage(null)
+      } else {
+        setErrorMessage(msg)
+      }
     },
   })
 
@@ -124,6 +132,7 @@ export const RemediationCenterPage: React.FC = () => {
     mutationFn: () => remediationApi.verifyPlan(activePlanId),
     onSuccess: () => {
       refetchPlan()
+      queryClient.invalidateQueries({ queryKey: ['findings'] })
       setErrorMessage(null)
     },
     onError: (err: Error) => setErrorMessage(err.message),
@@ -141,6 +150,27 @@ export const RemediationCenterPage: React.FC = () => {
   // Determine current lifecycle step index
   const currentState = plan?.state || 'DRAFT'
   const currentStepIdx = LIFECYCLE_STEPS.indexOf(currentState)
+
+  const handleLoadOrCreate = async () => {
+    if (!inputFindingId) return
+    const id = inputFindingId.trim()
+    setErrorMessage(null)
+
+    // 1. If it's already a plan ID, load directly
+    try {
+      const existingPlan = await remediationApi.getPlan(id)
+      if (existingPlan && existingPlan.remediation_id) {
+        setActivePlanId(existingPlan.remediation_id)
+        setSearchParams({ plan_id: existingPlan.remediation_id })
+        return
+      }
+    } catch {
+      // Not an existing plan ID, proceed to create/fetch by finding ID
+    }
+
+    // 2. Otherwise create or load plan for finding
+    createPlanMutation.mutate(id)
+  }
 
   return (
     <div className="cg-page-container">
@@ -172,14 +202,7 @@ export const RemediationCenterPage: React.FC = () => {
               variant="primary"
               size="sm"
               disabled={!inputFindingId || createPlanMutation.isPending}
-              onClick={() => {
-                if (inputFindingId.startsWith('rem-') || inputFindingId.includes('-')) {
-                  setActivePlanId(inputFindingId)
-                  setSearchParams({ plan_id: inputFindingId })
-                } else {
-                  createPlanMutation.mutate(inputFindingId)
-                }
-              }}
+              onClick={handleLoadOrCreate}
             >
               <Wrench size={14} />
               {createPlanMutation.isPending ? 'Creating Plan...' : 'Load / Create Plan'}
@@ -385,6 +408,17 @@ export const RemediationCenterPage: React.FC = () => {
                   >
                     <ShieldCheck size={14} />
                     Trigger Independent Verification
+                  </Button>
+                )}
+
+                {plan.state === 'VERIFIED_FIXED' && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => navigate('/findings')}
+                  >
+                    <CheckCircle size={14} />
+                    Issue Resolved • View Findings
                   </Button>
                 )}
 

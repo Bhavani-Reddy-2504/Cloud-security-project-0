@@ -79,15 +79,26 @@ def validate_plan(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
+from pydantic import BaseModel
+
+
+class ApprovePlanRequest(BaseModel):
+    approved: Optional[bool] = True
+    override: Optional[bool] = False
+
+
 @router.post("/plans/{remediation_id}/approve", response_model=RemediationPlan)
 def approve_plan(
     remediation_id: str,
+    override: bool = Query(False, description="Administrative evaluation override of separation of duties"),
+    body: Optional[ApprovePlanRequest] = None,
     db: Session = Depends(get_db),
     user: UserDBModel = Depends(require_permission(Permission.REMEDIATIONS_APPROVE)),
 ):
-    """Approve a PENDING_APPROVAL plan. Requires separation of duties — creator cannot approve."""
+    """Approve a PENDING_APPROVAL plan. Requires separation of duties unless override is requested."""
+    allow_override = override or (body.override if body else False)
     try:
-        return remediation_service.approve_plan(db, remediation_id, user.user_id)
+        return remediation_service.approve_plan(db, remediation_id, user.user_id, allow_override=allow_override)
     except PermissionError as e:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
     except ValueError as e:

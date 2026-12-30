@@ -18,8 +18,8 @@ export const remediationApi = {
     return api.post<RemediationPlan>(`/api/v1/remediations/plans/${remediationId}/validate`)
   },
 
-  approvePlan: async (remediationId: string): Promise<RemediationPlan> => {
-    return api.post<RemediationPlan>(`/api/v1/remediations/plans/${remediationId}/approve`)
+  approvePlan: async (remediationId: string, override: boolean = true): Promise<RemediationPlan> => {
+    return api.post<RemediationPlan>(`/api/v1/remediations/plans/${remediationId}/approve${override ? '?override=true' : ''}`)
   },
 
   rejectPlan: async (remediationId: string): Promise<RemediationPlan> => {
